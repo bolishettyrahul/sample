@@ -1,0 +1,31 @@
+<!doctype html><html lang="te"><meta charset="utf-8"><link rel="stylesheet" href="mock.css"><style>
+body { background: radial-gradient(120% 90% at 70% 40%, #93351F, #6E2414); color: #FFF6EC; }
+.bar { position: absolute; inset: 0 0 auto; height: 64px; display: flex; align-items: center; gap: 20px; padding: 0 56px; }
+.bar b { font: 700 26px/1 'Anek Telugu Variable'; font-stretch: 115%; } .bar .sp { flex: 1; }
+.bar .lang { border: 1.5px solid rgb(255 246 236 / .6); border-radius: 99px; padding: 4px 16px; font-weight: 700; }
+.door { position: absolute; left: 70px; top: 90px; width: 440px; bottom: 74px; background: linear-gradient(#2A160C, #1A0D06); border: 22px solid #4A2A14; border-bottom: 0; box-shadow: inset 0 0 0 4px #6B3E1E; }
+.lintel { position: absolute; left: 40px; top: 70px; width: 500px; height: 34px; background: #4A2A14; border-bottom: 4px solid #6B3E1E; }
+.thoranam { position: absolute; left: 60px; top: 104px; width: 460px; height: 40px; background: repeating-linear-gradient(90deg, transparent 0 14px, #3E8A2A 14px 32px); clip-path: polygon(0 0,100% 0,100% 30%,96% 100%,92% 30%,88% 100%,84% 30%,80% 100%,76% 30%,72% 100%,68% 30%,64% 100%,60% 30%,56% 100%,52% 30%,48% 100%,44% 30%,40% 100%,36% 30%,32% 100%,28% 30%,24% 100%,20% 30%,16% 100%,12% 30%,8% 100%,4% 30%,0 100%); }
+.step { position: absolute; left: 40px; width: 500px; bottom: 30px; height: 44px; background: #E9B41E; }
+.step i { position: absolute; top: 12px; width: 18px; height: 18px; border-radius: 50%; background: #C0161B; }
+.didi { left: 30px; bottom: 54px; height: 720px; }
+.copy { position: absolute; left: 640px; top: 150px; width: 720px; }
+h1 { font-size: 64px; line-height: 1.22; font-weight: 750; font-stretch: 110%; }
+.lead { margin-top: 16px; font-size: 22px; }
+.cta { display: flex; gap: 14px; margin-top: 28px; }
+.gold { background: #E9B41E; color: #000; font-weight: 800; padding: 15px 30px; border-radius: 99px; }
+.ghost { border: 2px solid #FFF6EC; padding: 13px 22px; border-radius: 99px; font-weight: 700; }
+svg.muggu { position: absolute; left: 600px; bottom: -40px; width: 860px; opacity: .95; }
+</style><body>
+<div class="bar"><b>సురక్ష సాథి</b><span>ప్రశాంతి బాలమందిర ట్రస్ట్</span><span class="sp"></span><span class="lang">తెలుగు · English</span></div>
+<div class="door"></div><div class="lintel"></div><div class="thoranam"></div>
+<div class="step"><i style="left:60px"></i><i style="left:150px"></i><i style="left:240px"></i><i style="left:330px"></i><i style="left:420px"></i></div>
+<img class="didi" src="didi-full.png">
+<div class="copy"><h1>బీమా కాగితం ఏమంటుందో, దీదీ మీ భాషలో చెబుతారు.</h1><p class="lead">మీ ఫోన్‌లో, మీ మాటల్లో. నెట్ లేకపోయినా.</p>
+<div class="cta"><span class="gold">దీదీని కలవండి →</span><span class="ghost">దీదీ మాట వినండి</span></div></div>
+<svg class="muggu" viewBox="0 0 860 340" fill="none" stroke="#FFF6EC" stroke-width="5" stroke-linecap="round">
+<g fill="#FFF6EC" stroke="none" id="dots"></g>
+<path d="M60 300 C60 240 140 240 140 180 S220 120 220 60 M220 60 C220 120 300 120 300 180 S380 240 380 300 M380 300 C380 240 460 240 460 180 S540 120 540 60 C540 120 620 120 620 180 S700 240 700 300 C700 240 780 240 780 180" />
+<path d="M140 300 C140 260 100 240 100 220 M300 300 c0-40 40-60 40-80 M460 300 c0-40-40-60-40-80 M620 300 c0-40 40-60 40-80" stroke-dasharray="6 14"/>
+<script>const g=document.getElementById('dots');for(let x=60;x<=800;x+=80)for(let y=60;y<=300;y+=80){const c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('cx',x);c.setAttribute('cy',y);c.setAttribute('r',6);g.appendChild(c);}</script>
+</svg></body></html>

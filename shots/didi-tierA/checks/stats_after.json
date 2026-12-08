@@ -1,0 +1,10 @@
+{
+ "calls": 32,
+ "tris": 99082,
+ "frame_ms_avg": 159.33421052631456,
+ "frames": 38,
+ "calls_live": 31,
+ "console_errors": [
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)"
+ ]
+}

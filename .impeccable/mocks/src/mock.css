@@ -1,0 +1,8 @@
+@import url('/node_modules/@fontsource-variable/anek-telugu/standard.css');
+@import url('/node_modules/@fontsource-variable/noto-sans-telugu/index.css');
+@import url('/node_modules/@fontsource-variable/noto-sans/index.css');
+* { box-sizing: border-box; margin: 0; }
+html, body { width: 1440px; height: 900px; overflow: hidden; }
+body { font: 19px/1.6 'Noto Sans Telugu Variable', 'Noto Sans Variable', sans-serif; color: #000; }
+h1, .disp { font-family: 'Anek Telugu Variable', sans-serif; text-wrap: balance; }
+.didi { position: absolute; pointer-events: none; }

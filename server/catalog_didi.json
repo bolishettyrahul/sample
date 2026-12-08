@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://suraksha.local/catalogs/didi/v1.json",
+  "catalogId": "https://suraksha.local/catalogs/didi/v1.json",
+  "protocolVersion": "1.0",
+  "title": "Didi panel catalog (spike)",
+  "description": "The only components Didi's side panel can show. Throwaway spike.",
+  "instructions": "Every surface has exactly one root component with id \"root\", and it is a Panel. Put one to three cards inside it. All visible text is in simple Telugu that a rural family understands. Never write digits, amounts of money, dates, deadlines, durations or policy numbers in any text: the app shows those itself on its own cards. Never say a claim will be approved, never recommend buying a policy, and never say someone is eligible.",
+  "components": {
+    "Panel": {
+      "type": "object",
+      "description": "The root of every surface: a titled panel that stacks its cards vertically.",
+      "properties": {
+        "component": { "const": "Panel" },
+        "title": { "type": "string", "description": "Short heading, at most six words." },
+        "children": { "$ref": "common_types.json#/$defs/ChildList" }
+      },
+      "required": ["component", "title", "children"]
+    },
+    "InfoCard": {
+      "type": "object",
+      "description": "A short explanation: one heading and one or two plain sentences.",
+      "properties": {
+        "component": { "const": "InfoCard" },
+        "title": { "type": "string" },
+        "body": { "type": "string", "description": "One or two short sentences." },
+        "tone": { "type": "string", "enum": ["info", "reassure", "caution"], "default": "info" }
+      },
+      "required": ["component", "title", "body"]
+    },
+    "Checklist": {
+      "type": "object",
+      "description": "Things the family must gather or bring, such as documents. Two to six items.",
+      "properties": {
+        "component": { "const": "Checklist" },
+        "title": { "type": "string" },
+        "items": { "type": "array", "items": { "type": "string" }, "minItems": 1, "maxItems": 6 }
+      },
+      "required": ["component", "title", "items"]
+    },
+    "Steps": {
+      "type": "object",
+      "description": "An ordered procedure, such as how to start a claim. Two to six steps, each one short action.",
+      "properties": {
+        "component": { "const": "Steps" },
+        "title": { "type": "string" },
+        "steps": { "type": "array", "items": { "type": "string" }, "minItems": 1, "maxItems": 6 }
+      },
+      "required": ["component", "title", "steps"]
+    }
+  },
+  "functions": {},
+  "$defs": {
+    "anyComponent": {
+      "oneOf": [
+        { "$ref": "#/components/Panel" },
+        { "$ref": "#/components/InfoCard" },
+        { "$ref": "#/components/Checklist" },
+        { "$ref": "#/components/Steps" }
+      ]
+    }
+  }
+}

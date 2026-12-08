@@ -1,0 +1,38 @@
+<!doctype html><html lang="te"><meta charset="utf-8"><link rel="stylesheet" href="mock.css"><style>
+body { background: #fff; }
+.bar { height: 64px; display: flex; align-items: center; gap: 20px; padding: 0 56px; background: #D21F1A; color: #fff; }
+.bar b { font: 700 26px/1 'Anek Telugu Variable'; font-stretch: 115%; } .bar .sp { flex: 1; }
+.bar .lang { background: #fff; color: #D21F1A; border-radius: 99px; padding: 4px 16px; font-weight: 800; }
+.pic { position: absolute; left: 56px; top: 92px; width: 520px; bottom: 28px; border: 3px solid #D21F1A; outline: 8px double #1B7A3A; outline-offset: 6px;
+  background: radial-gradient(70% 55% at 50% 45%, #FFE9A8, #F5B83D 70%, #E08A1E); overflow: hidden; }
+.pic .didi { left: -8px; bottom: -6px; height: 760px; }
+.pic span { position: absolute; left: 0; right: 0; bottom: 0; background: #D21F1A; color: #fff; text-align: center; font: 700 22px/2 'Anek Telugu Variable'; }
+.right { position: absolute; left: 640px; right: 56px; top: 92px; }
+.month { display: flex; align-items: baseline; gap: 16px; border-bottom: 4px solid #000; padding-bottom: 6px; }
+.month b { font: 800 44px/1 'Anek Telugu Variable'; font-stretch: 120%; color: #D21F1A; } .month span { font-weight: 700; }
+h1 { font-size: 46px; line-height: 1.25; font-weight: 750; margin-top: 18px; }
+.cta { display: flex; gap: 12px; margin-top: 18px; }
+.gold { background: #D21F1A; color: #fff; font-weight: 800; padding: 13px 26px; border-radius: 6px; }
+.ghost { border: 2px solid #000; padding: 11px 20px; border-radius: 6px; font-weight: 700; }
+.grid { display: grid; grid-template-columns: repeat(7, 1fr); margin-top: 22px; border-top: 2px solid #000; border-left: 1px solid #000; }
+.grid div { border-right: 1px solid #000; border-bottom: 1px solid #000; height: 74px; padding: 2px 8px; position: relative; }
+.grid b { font: 800 30px/1.1 'Noto Sans Variable'; } .grid small { display: block; font-size: 11px; color: #1B7A3A; line-height: 1.2; }
+.grid .sun b { color: #D21F1A; } .grid .h { height: 30px; font-weight: 800; font-size: 14px; background: #000; color: #fff; }
+.grid .today b { outline: 3px solid #1B7A3A; border-radius: 50%; padding: 0 6px; }
+.grid .dl { background: #FFE3E0; } .grid .dl b { color: #D21F1A; outline: 3px solid #D21F1A; border-radius: 50%; padding: 0 4px; }
+.grid .dl small { color: #D21F1A; font-weight: 800; }
+</style><body>
+<div class="bar"><b>సురక్ష సాథి</b><span>ప్రశాంతి బాలమందిర ట్రస్ట్</span><span class="sp"></span><span class="lang">తెలుగు · English</span></div>
+<div class="pic"><img class="didi" src="didi-full.png"><span>దీదీ · మీ ఇంటి అక్క</span></div>
+<div class="right"><div class="month"><b>డిసెంబర్ 2026</b><span>మార్గశిరం · బీమా గడువులు</span></div>
+<h1>బీమా కాగితం ఏమంటుందో, దీదీ మీ భాషలో చెబుతారు.</h1>
+<div class="cta"><span class="gold">దీదీని కలవండి →</span><span class="ghost">దీదీ మాట వినండి</span></div>
+<div class="grid" id="g"></div></div>
+<script>const g=document.getElementById('g');['ఆది','సోమ','మంగళ','బుధ','గురు','శుక్ర','శని'].forEach(d=>g.insertAdjacentHTML('beforeend',`<div class="h">${d}</div>`));
+const start=2;for(let i=0;i<start;i++)g.insertAdjacentHTML('beforeend','<div></div>');
+for(let d=1;d<=26;d++){const col=(start+d-1)%7;let cls=col===0?'sun':'',note='';if(d===8){cls+=' today';note='ఈ రోజు';}if(d===31){}
+if(d===25)note='క్రిస్మస్';g.insertAdjacentHTML('beforeend',`<div class="${cls}"><b>${d}</b><small>${note}</small></div>`);}
+</script>
+<style>.grid div:nth-child(n+36){display:none}</style>
+<div style="position:absolute;right:56px;bottom:28px;width:300px;background:#FFE3E0;border:3px solid #D21F1A;padding:10px 14px;font-weight:700;rotate:-2deg"><b style="font:800 34px 'Noto Sans Variable';color:#D21F1A">31</b> రబీ పంట బీమా నమోదు చివరి రోజు · ఇంకా 23 రోజులు</div>
+</body></html>
