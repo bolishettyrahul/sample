@@ -93,7 +93,7 @@ LIVE_CONFIG = {
     "realtime_input_config": {
         "automatic_activity_detection": {"silence_duration_ms": 400, "prefix_padding_ms": 40}
     },
-    "thinking_config": {"thinking_budget": 0},
+    "thinking_config": {"thinking_level": "MINIMAL"},  # gemini-4-live rejects thinking_budget (WS close 1007)
     "session_resumption": {},
     "context_window_compression": {"sliding_window": {}},
 }

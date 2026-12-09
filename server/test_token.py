@@ -214,3 +214,10 @@ def test_ui_503_without_any_key(client, monkeypatch, tmp_path):
     r = client.post("/live/ui", json={"what": "hospital", "facts": []})
     assert r.status_code == 503
     assert r.json() == {"error": "no_key"}
+
+
+def test_thinking_uses_level_not_budget():
+    # gemini-4-live closes the socket (1007) when the locked config carries a thinking budget.
+    for _, config in [*CONFIG_LADDER, *CONFIG_LADDER_EN]:
+        assert "thinking_budget" not in config.get("thinking_config", {})
+    assert LIVE_CONFIG["thinking_config"] == {"thinking_level": "MINIMAL"}
