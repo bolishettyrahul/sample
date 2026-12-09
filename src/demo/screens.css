@@ -133,3 +133,58 @@
   .AG { grid-template-columns: 1fr; height: auto; padding: calc(var(--top) + var(--s3)) var(--s4) var(--s5); }
   .AG-left { grid-template-rows: 40vh auto auto; }
 }
+
+
+/* A2UI panel drawn by the second model (Agent screen) */
+.AG-answer .gen-panel { display: grid; gap: 12px; }
+.AG-answer .gen-title { margin: 0; font-family: var(--display); color: var(--pallu); }
+.AG-answer .gen-card { display: grid; gap: 10px; background: var(--silk-pale); border-top: 3px solid var(--zari); border-radius: 12px; padding: 16px; }
+.AG-answer .gen-card.card-ok { background: var(--ok-tint); border-top-color: var(--ok-ink); }
+.AG-answer .gen-card.card-worry { background: var(--worry-tint); border-top-color: var(--deep-red); }
+.AG-answer .gen-card h3 { margin: 0; color: var(--silk-ink); font-size: 1.05rem; }
+.AG-answer .gen-card p { margin: 0; line-height: 1.55; }
+.AG-answer .gen-card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.AG-answer .gen-badge { padding: 2px 10px; border-radius: var(--r-pill); background: #fff; color: var(--pallu); font-size: 13px; font-weight: 800; box-shadow: inset 0 0 0 1px rgb(106 10 14 / .2); }
+.AG-answer .gen-listen { width: 38px; height: 38px; }
+.AG-answer .gen-listen svg { width: 18px; height: 18px; }
+
+/* Interactive checklist */
+.AG-answer .gen-check { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.AG-answer .gen-check-btn { width: 100%; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; background: #fff; font-weight: 600; text-align: left; transition: background-color .15s, opacity .15s; }
+.AG-answer .gen-check-btn:hover { background: #FFF8F2; }
+.AG-answer .gen-check-btn[data-checked] { background: var(--ok-tint); color: var(--ok-ink); text-decoration: line-through; }
+.AG-answer .gen-box { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--pallu); background: #fff; color: #fff; }
+.AG-answer .gen-check-btn[data-checked] .gen-box { background: var(--ok-ink); border-color: var(--ok-ink); }
+.AG-answer .gen-box svg { width: 14px; height: 14px; stroke-width: 3; }
+
+/* Interactive steps */
+.AG-answer .gen-steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.AG-answer .gen-step-btn { width: 100%; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; background: #fff; font-weight: 600; text-align: left; transition: background-color .15s; }
+.AG-answer .gen-step-btn:hover { background: #FFF8F2; }
+.AG-answer .gen-step-btn[data-done] { background: var(--ok-tint); color: var(--ok-ink); }
+.AG-answer .gen-step-n { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: var(--r-pill); background: var(--pallu); color: var(--on-pallu); font-size: 13px; font-weight: 800; }
+.AG-answer .gen-step-btn[data-done] .gen-step-n { background: var(--ok-ink); color: #fff; }
+.AG-answer .gen-step-n svg { width: 14px; height: 14px; stroke-width: 3; }
+
+/* CoverageGrid */
+.AG-answer .gen-cov { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px; }
+.AG-answer .gen-cov-item { display: flex; align-items: flex-start; gap: 8px; padding: 10px 12px; border-radius: 10px; background: #fff; font-size: var(--t-small); font-weight: 600; line-height: 1.4; }
+.AG-answer .gen-cov-item[data-no] { background: var(--worry-tint); }
+.AG-answer .gen-cov-mark { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: var(--r-pill); background: var(--ok-ink); color: #fff; margin-top: 1px; }
+.AG-answer .gen-cov-item[data-no] .gen-cov-mark { background: var(--deep-red); }
+.AG-answer .gen-cov-mark svg { width: 14px; height: 14px; stroke-width: 3; }
+
+/* ContactCard */
+.AG-answer .gen-contact-row { display: flex; align-items: center; gap: 12px; }
+.AG-answer .gen-contact-ico { flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: var(--r-pill); background: var(--pallu); color: var(--on-pallu); }
+.AG-answer .gen-contact-who { display: block; color: var(--pallu); font-size: 1rem; margin-top: 2px; }
+
+/* ActionChips */
+.AG-answer .gen-actions h3 { display: flex; align-items: center; gap: 8px; }
+.AG-answer .gen-actions h3 svg { color: var(--pallu); width: 20px; height: 20px; }
+.AG-answer .gen-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.AG-answer .gen-loading { display: flex; gap: 8px; justify-content: center; padding: 24px; }
+.AG-answer .gen-loading i { inline-size: 10px; block-size: 10px; border-radius: 50%; background: var(--zari); animation: gen-pulse 1s ease-out infinite alternate; }
+@keyframes gen-pulse { from { opacity: .25; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .AG-answer .gen-loading i { animation: none; } }

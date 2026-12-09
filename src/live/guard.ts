@@ -11,6 +11,12 @@ const NUMBER_WORDS = ['వెయ్యి', 'లక్ష', 'కోటి', 'వ
 // Money and date words. A number word only trips when one of these is close by.
 const MONEY_DATE_WORDS = ['రూపాయ', 'రూ.', '₹', 'డబ్బు', 'మొత్తం', 'బీమా మొత్తం', 'తేదీ', 'తేది', 'గడువు', 'జనవరి', 'ఫిబ్రవరి', 'మార్చి', 'ఏప్రిల్',
   'మే ', 'జూన్', 'జూలై', 'ఆగస్టు', 'సెప్టెంబర్', 'అక్టోబర్', 'నవంబర్', 'డిసెంబర్', 'సంవత్సరం', 'నెల', 'గంటలు', 'రోజులు', 'ప్రీమియం'];
+
+// English number + money/date words (whole-word match so 'ten' never trips 'listen' or 'written').
+const EN_NUMBER_RE = /\b(hundred|thousand|lakhs?|crores?|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|ten|twelve|fourteen|fifteen)\b/g;
+const EN_MONEY_DATE_WORDS = ['rupee', 'rupees', 'rs.', '₹', 'amount', 'sum insured', 'premium', 'date', 'deadline',
+  'january', 'february', 'march', 'april', 'june', 'july', 'august', 'september', 'october', 'november', 'december',
+  'year', 'month', 'hours', 'days'];
 const NEAR = 30;   // characters
 
 // Forbidden phrases: recommending, approving, eligibility, buying (Telugu + English). Lower-cased before matching.
@@ -31,6 +37,16 @@ const nearEachOther = (text: string, a: string[], b: string[]): boolean => {
   return false;
 };
 
+const nearRegex = (text: string, re: RegExp, b: string[]): boolean => {
+  re.lastIndex = 0;
+  for (let m = re.exec(text); m; m = re.exec(text)) {
+    const lo = Math.max(0, m.index - NEAR), hi = m.index + m[0].length + NEAR;
+    const window = text.slice(lo, hi);
+    if (b.some(y => window.includes(y))) return true;
+  }
+  return false;
+};
+
 /** Why this caption must not be spoken, or null when it is clean. */
 export function check(text: string): string | null {
   const t = text.toLowerCase().replace(/\s+/g, ' ');
@@ -39,5 +55,6 @@ export function check(text: string): string | null {
   const phrase = FORBIDDEN.find(p => t.includes(p));
   if (phrase) return `forbidden:${phrase}`;
   if (nearEachOther(t, NUMBER_WORDS, MONEY_DATE_WORDS)) return 'number_words';
+  if (nearRegex(t, EN_NUMBER_RE, EN_MONEY_DATE_WORDS)) return 'number_words';
   return null;
 }

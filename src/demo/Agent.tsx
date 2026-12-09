@@ -5,13 +5,17 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Camera, FileCheck2, Landmark, Mic } from 'lucide-react';
 import { hush, play, type Clip } from '../didi/voice';
 import { V } from '../content';
-import type { Mood } from '../didi/Didi';
+import type { Mood } from '../didi/face';
 import { didi } from './DemoDidi';
-import { useT } from './lang';
+import { useLang, useT } from './lang';
 import { CROP_TILES, Coins, DayStrip, Tiles } from './visuals';
+import { GenPanel, requestGen, type Gen } from '../a2ui/GenPanel';
+import { LivePill } from '../live/LivePill';
+import { LiveConsent } from '../live/LiveConsent';
+import { useLive } from './useLive';
+import type { QId } from './liveMap';
 
 type T = ReturnType<typeof useT>;
-type QId = 'covered' | 'deadline' | 'dates';
 interface Answer {
   q: string; mood: Mood; clips: Clip[]; doc: string; page: string;
   source: { before: string; mark: string; after: string };
@@ -60,6 +64,7 @@ const answers = (t: T): Record<QId, Answer> => ({
 const ORDER: QId[] = ['covered', 'deadline', 'dates'];
 
 export function Agent({ initial }: { initial?: string }) {
+  const { lang } = useLang();
   const t = useT();
   const A = answers(t);
   const [qid, setQid] = useState<QId | null>(null);
@@ -67,8 +72,32 @@ export function Agent({ initial }: { initial?: string }) {
   const [step, setStep] = useState(0);            // 0 nothing shown, 1 pictures, 2 source
   const flow = useRef(0);
   const mark = useRef<HTMLElement>(null);
+  const [gen, setGen] = useState<Gen | null>(null);
+  const genSeq = useRef(0);                              // newest show_ui wins
+  const live = useLive(lang, (v, call) => {
+    flow.current++;                                      // cancel any scripted answer still playing
+    if (v === 'ui') {
+      if (call.name !== 'show_ui') return;
+      const me = ++genSeq.current;
+      setGen({ kind: 'loading' }); setStep(1);
+      void requestGen(call.what, call.facts, lang).then(g => { if (me === genSeq.current) setGen(g); });
+      return;
+    }
+    genSeq.current++; setGen(null); setQid(v); setStep(2);   // Live already sets her mood; no clips here
+  });
+
+  const handleFollowUp = (prompt: string) => {
+    if (live.busy) {
+      live.sendText(prompt);
+      return;
+    }
+    const me = ++genSeq.current;
+    setGen({ kind: 'loading' }); setStep(1);
+    void requestGen(prompt, [], lang).then(g => { if (me === genSeq.current) setGen(g); });
+  };
 
   const ask = async (id: QId) => {
+    live.stop(); genSeq.current++; setGen(null);
     const my = ++flow.current;
     hush();
     setQid(id); setStep(0); didi.mood = 'thinking'; didi.present = true;
@@ -98,25 +127,30 @@ export function Agent({ initial }: { initial?: string }) {
         <div className="AG-plate" data-didi-clip>
           <div className="AG-slot" data-didi-slot="agent" data-span="waist" data-yaw="-10" data-k="2.5" />
         </div>
-        <p className="AG-caption" aria-live="polite">{t(V[clip], EN[clip] ?? V[clip])}</p>
+        <p className="AG-caption" aria-live="polite">
+          {live.busy && live.caption ? <span lang={lang}>{live.caption}</span> : t(V[clip], EN[clip] ?? V[clip])}
+        </p>
+        <LivePill state={live.state} />
         <div className="AG-asks">
           {ORDER.map(id => (
             <button key={id} type="button" className="chip" aria-pressed={qid === id} onClick={() => void ask(id)}>{A[id].q}</button>))}
-          <button type="button" className="gold AG-mic" onClick={() => void ask(qid ? ORDER[(ORDER.indexOf(qid) + 1) % 3] : 'covered')}>
-            <Mic aria-hidden="true" />{t('మాట్లాడండి', 'Speak')}
+          <button type="button" className="gold AG-mic" aria-pressed={live.busy} onClick={live.toggle}>
+            <Mic aria-hidden="true" />{live.busy ? t('ఆపండి', 'Stop') : t('మాట్లాడండి', 'Speak')}
           </button>
         </div>
       </section>
 
       <section className="AG-right">
-        <div className="AG-answer" data-show={step >= 1 || undefined}>
-          <h2>{a ? a.q : t('దీదీ జవాబు ఇక్కడ బొమ్మలతో వస్తుంది', "Didi's answer appears here, in pictures")}</h2>
-          {a && step >= 1 ? <div className="AG-answer-body" key={qid}>{a.body}
-            <button type="button" className="cite" onClick={toMark}>
-              <span className="cite-n num">1</span>{t('కాగితంలో చూడండి', 'See it in the paper')} · <span className="num">{a.page}</span></button></div>
-            : <p className="AG-empty">{t('ఒక ప్రశ్న నొక్కండి, లేదా మాట్లాడండి.', 'Tap a question, or speak.')}</p>}
+        <div className="AG-answer" data-show={step >= 1 || gen ? true : undefined}>
+          {gen ? <GenPanel gen={gen} lang={lang} onPrompt={handleFollowUp} /> : <>
+            <h2>{a ? a.q : t('దీదీ జవాబు ఇక్కడ బొమ్మలతో వస్తుంది', "Didi's answer appears here, in pictures")}</h2>
+            {a && step >= 1 ? <div className="AG-answer-body" key={qid}>{a.body}
+              <button type="button" className="cite" onClick={toMark}>
+                <span className="cite-n num">1</span>{t('కాగితంలో చూడండి', 'See it in the paper')} · <span className="num">{a.page}</span></button></div>
+              : <p className="AG-empty">{t('ఒక ప్రశ్న నొక్కండి, లేదా మాట్లాడండి.', 'Tap a question, or speak.')}</p>}
+          </>}
         </div>
-        <div className="AG-doc" data-show={step >= 2 || undefined}>
+        <div className="AG-doc" data-show={!gen && step >= 2 ? true : undefined}>
           <header><b lang="en">{a?.doc ?? t('మీ కాగితం', 'Your paper')}</b><span className="num">{a?.page}</span><em>{t('నమూనా పత్రం', 'Sample document')}</em></header>
           <div className="AG-paper" lang="en">
             {a ? <p>{a.source.before}<mark ref={mark}><span className="cite-n num" aria-label="source 1">1</span>{a.source.mark}</mark>{a.source.after}</p>
@@ -124,6 +158,7 @@ export function Agent({ initial }: { initial?: string }) {
           </div>
         </div>
       </section>
+      <LiveConsent open={live.asking} onAnswer={live.answerConsent} />
     </div>
   );
 }

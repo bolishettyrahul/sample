@@ -24,3 +24,10 @@ test('a normal Telugu sentence passes', () => {
   assert.equal(check('మీ పంట బీమా అమలులో ఉంది. కార్డు చూపిస్తున్నాను.'), null);
   assert.equal(check('మీకు అర్హత ఉండవచ్చు, ఆఫీసులో ఒకసారి నిర్ధారించుకోండి.'), null);
 });
+
+test('English number words trip next to money or date words without false positives', () => {
+  assert.equal(check('Your cover is fifty thousand rupees.'), 'number_words');
+  assert.equal(check('Last date is thirty-one december.'), 'number_words');
+  assert.equal(check('Listen carefully for days and confirm at the bank.'), null);
+  assert.equal(check('You may be eligible, please confirm with the office.'), null);
+});

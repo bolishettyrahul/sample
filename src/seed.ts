@@ -39,17 +39,3 @@ export const POLICIES: Policy[] = [
     notCovered: ['చేరిన మొదటి నెలలో, ప్రమాదం కాని మరణం', 'ప్రీమియం కట్ కాని సంవత్సరం'] },
 ];
 export const policy = (id: PolicyId) => POLICIES.find(p => p.id === id)!;
-
-export interface DateItem { id: string; title: string; policy: PolicyId; at: Date; clip: Clip }
-export const DATES: DateItem[] = [
-  { id: 'rabi', title: 'రబీ పంట బీమా నమోదు చివరి తేదీ', policy: 'crop', at: new Date(2026, 11, 31), clip: 'date_rabi' },
-  { id: 'buffalo', title: 'గేదె బీమా రెన్యువల్', policy: 'livestock', at: new Date(2027, 0, 14), clip: 'date_buffalo' },
-  { id: 'may', title: 'జీవన్ జ్యోతి ప్రీమియం ఖాతా నుండి కట్ అవుతుంది', policy: 'life', at: new Date(2027, 4, 31), clip: 'date_may' },
-];
-
-export const rupees = (n: number) => `₹${n.toLocaleString('en-IN')}`;
-export const daysUntil = (d: Date) => Math.max(0, Math.ceil((d.getTime() - Date.now()) / 864e5));
-const te = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('te-IN', o);
-export const dayNum = (d: Date) => String(d.getDate());
-export const monthShort = (d: Date) => te({ month: 'short' }).format(d);
-export const longDate = (d: Date) => te({ weekday: 'short', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' }).format(d);

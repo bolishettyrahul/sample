@@ -451,6 +451,7 @@ dependencies = [
     { name = "a2ui-agent-sdk" },
     { name = "fastapi" },
     { name = "google-genai" },
+    { name = "httpx" },
     { name = "python-dotenv" },
     { name = "uvicorn", extra = ["standard"] },
 ]
@@ -466,6 +467,7 @@ requires-dist = [
     { name = "a2ui-agent-sdk", specifier = "==0.13.0" },
     { name = "fastapi" },
     { name = "google-genai" },
+    { name = "httpx" },
     { name = "python-dotenv" },
     { name = "uvicorn", extras = ["standard"] },
 ]

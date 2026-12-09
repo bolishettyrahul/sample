@@ -5,8 +5,7 @@ import { useEffect, useState } from 'react';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { levels, speaking, type Levels } from '../didi/voice';
-import { createFace, lerp, toward, type Recipe } from '../didi/face';
-import type { Mood } from '../didi/Didi';
+import { createFace, lerp, toward, type Mood, type Recipe } from '../didi/face';
 import { applyLook } from '../didi/look';
 
 export type Span = 'full' | 'knee' | 'waist' | 'head' | 'bust';

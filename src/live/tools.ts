@@ -1,7 +1,7 @@
 // Tools the Live model can call (spec section 5). They run HERE, on seed data; results go back with sendToolResponse.
 // Money and dates leave this file only as ⟦card:…⟧ tokens, so a number reaches the family on a card and never through the model.
 // Everything the model sends is untrusted: arguments are checked against closed enums and nothing else steers the app.
-import type { Mood } from '../didi/Didi';
+import type { Mood } from '../didi/face';
 import type { FnId } from '../content';
 import { T } from '../content';
 import { POLICIES } from '../seed';

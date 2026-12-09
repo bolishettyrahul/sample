@@ -9,18 +9,19 @@ import threading
 import time
 from collections import deque
 from datetime import datetime, timedelta, timezone
-from typing import Annotated
+from typing import Annotated, Literal
 
 from dotenv import load_dotenv
-from fastapi import FastAPI
+from fastapi import Body, FastAPI
 from fastapi.responses import JSONResponse
 from google import genai
 from google.genai import errors as genai_errors
 from pydantic import BaseModel, Field, ValidationError
 
 import ui_gen
-from live_config import CONFIG_LADDER, MODEL
+from live_config import CONFIG_LADDER, MODEL, config_ladder_for
 
+logging.basicConfig(level=logging.INFO, format="%(levelname)s:     %(name)s %(message)s")  # uvicorn only configures its own loggers
 log = logging.getLogger("live.token")
 
 DEFAULT_ENV_FILE = r"C:\dev\suraksha-practice\.env"  # outside OneDrive so the key is not synced
@@ -32,11 +33,22 @@ _hits: deque[float] = deque()
 _hits_lock = threading.Lock()
 
 
+def _load_env_once() -> None:
+    load_dotenv(os.environ.get("SURAKSHA_ENV_FILE", DEFAULT_ENV_FILE), override=False)
+
+
 def get_key() -> str | None:
     """GEMINI_API_KEY from the environment, else from SURAKSHA_ENV_FILE / the default .env. Never logged."""
     if not os.environ.get("GEMINI_API_KEY"):
-        load_dotenv(os.environ.get("SURAKSHA_ENV_FILE", DEFAULT_ENV_FILE), override=False)
+        _load_env_once()
     return os.environ.get("GEMINI_API_KEY") or None
+
+
+def get_groq_key() -> str | None:
+    """GROQ_API_KEY from the environment, else from SURAKSHA_ENV_FILE / the default .env. Never logged."""
+    if not os.environ.get("GROQ_API_KEY"):
+        _load_env_once()
+    return os.environ.get("GROQ_API_KEY") or None
 
 
 def _allow_request() -> bool:
@@ -58,9 +70,14 @@ def _is_constraint_rejection(exc: Exception) -> bool:
     )
 
 
+class TokenRequest(BaseModel):
+    lang: Literal["te", "en"] = "te"
+
+
 class UiRequest(BaseModel):
     what: str = Field(min_length=1, max_length=300)
     facts: list[Annotated[str, Field(max_length=300)]] = Field(default_factory=list, max_length=8)
+    lang: Literal["te", "en"] = "te"
 
 
 _ui_hits: deque[float] = deque()
@@ -68,9 +85,10 @@ _ui_hits: deque[float] = deque()
 
 @app.post("/live/ui")
 def create_ui(req: UiRequest):
-    """A2UI spike: Didi's show_ui request -> a validated A2UI surface (see ui_gen.py)."""
-    key = get_key()
-    if key is None:
+    """A2UI panel: Didi's show_ui request -> validated A2UI surface (Groq primary, Gemini fallback)."""
+    groq_key = get_groq_key()
+    gemini_key = None if groq_key else get_key()
+    if groq_key is None and gemini_key is None:
         return JSONResponse({"error": "no_key"}, status_code=503)
     now = time.monotonic()
     with _hits_lock:
@@ -80,7 +98,9 @@ def create_ui(req: UiRequest):
             return JSONResponse({"error": "rate_limited"}, status_code=429, headers={"Retry-After": "60"})
         _ui_hits.append(now)
     try:
-        return ui_gen.generate(genai.Client(api_key=key), req.what, req.facts)
+        if groq_key:
+            return ui_gen.generate_groq(groq_key, req.what, req.facts, req.lang)
+        return ui_gen.generate_gemini(genai.Client(api_key=gemini_key), req.what, req.facts, req.lang)
     except ui_gen.UiGenError:
         return JSONResponse({"error": "invalid_ui"}, status_code=422)
     except Exception as exc:  # noqa: BLE001 - type name only, as in create_token
@@ -94,19 +114,21 @@ def health():
 
 
 @app.post("/live/token")
-def create_token():
+def create_token(req: TokenRequest | None = Body(default=None)):
     key = get_key()
     if key is None:
         return JSONResponse({"error": "no_key"}, status_code=503)
     if not _allow_request():
         return JSONResponse({"error": "rate_limited"}, status_code=429, headers={"Retry-After": "60"})
 
+    lang = req.lang if req else "te"
+    ladder = config_ladder_for(lang)
     now = datetime.now(timezone.utc)
     expire = now + timedelta(minutes=15)  # one ~10 min connection plus a resume
     try:
         client = genai.Client(api_key=key, http_options={"api_version": "v1beta"})
         token = None
-        for i, (label, config) in enumerate(CONFIG_LADDER):
+        for i, (label, config) in enumerate(ladder):
             try:
                 token = client.auth_tokens.create(config={
                     "uses": 1,
@@ -116,11 +138,11 @@ def create_token():
                 })
                 break
             except Exception as exc:  # noqa: BLE001
-                if i == len(CONFIG_LADDER) - 1 or not _is_constraint_rejection(exc):
+                if i == len(ladder) - 1 or not _is_constraint_rejection(exc):
                     raise
                 log.warning("constraints '%s' rejected (%s); trying '%s'",
-                            label, type(exc).__name__, CONFIG_LADDER[i + 1][0])
-        log.info("token issued with constraints '%s'", label)
+                            label, type(exc).__name__, ladder[i + 1][0])
+        log.info("token issued (%s) with constraints '%s'", lang, label)
         return {"token": token.name, "expiresAt": expire.isoformat(), "model": MODEL}
     except Exception as exc:  # noqa: BLE001 - type name only: messages may echo request details
         log.error("token creation failed: %s", type(exc).__name__)

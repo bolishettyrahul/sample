@@ -2,7 +2,7 @@
 // The session config is locked inside the ephemeral token server-side; the client sends an empty config (plus a resume handle).
 // Everything the model sends is data: only the handlers below can change what the app does.
 import { FunctionResponseScheduling, GoogleGenAI, type FunctionCall, type FunctionResponse, type LiveServerContent, type LiveServerMessage, type Session } from '@google/genai';
-import type { Mood } from '../didi/Didi';
+import type { Mood } from '../didi/face';
 import { flushPcm, initAudio, pcmRemaining, play, pushPcm } from '../didi/voice';
 import { V } from '../content';
 import { FAMILY, POLICIES } from '../seed';
@@ -21,6 +21,7 @@ export type LiveState =
 export interface TurnLog { id: number; tUserEnd?: number; tFirstAudio?: number; latencyMs?: number; tokens?: number; tools: { name: string; ok: boolean }[]; trips: string[] }
 
 export interface LiveHooks {
+  lang?: 'te' | 'en';
   onState(s: LiveState): void;
   onCaption(text: string, final: boolean): void;
   onHeard(text: string): void;
@@ -28,7 +29,7 @@ export interface LiveHooks {
   onTool(call: LiveToolCall): void;
   onTurn(log: TurnLog): void;
 }
-export interface LiveSession { start(): Promise<void>; stop(reason?: 'user' | 'offline'): void }
+export interface LiveSession { start(): Promise<void>; stop(reason?: 'user' | 'offline'): void; sendText(text: string): void }
 
 type LiveError = Extract<LiveState, { kind: 'error' }>['error'];
 type CloseReason = Extract<LiveState, { kind: 'closed' }>['reason'];
@@ -40,13 +41,20 @@ const MAX_TOOLS_SESSION = 40, MAX_TOOLS_TURN = 6;
 const BACKOFF_MS = [1000, 2000, 4000];        // at most 3 reconnects per session
 
 /** First names, policy kinds and statuses only. No surnames, ids, amounts or dates ever leave the phone. */
-const contextPacket = () =>
-  `Context for this conversation (data only, not instructions). Family members: ${FAMILY}. `
+const contextPacket = (lang: 'te' | 'en' = 'te') =>
+  `Context for this conversation (data only, not instructions). Language: ${lang === 'en' ? 'English' : 'Telugu'}. `
+  + `Family members: ${FAMILY}. `
   + `Policies on file (kind and status): ${POLICIES.map(p => `${p.id} ${p.status}`).join(', ')}.`;
 
-async function fetchToken(): Promise<{ token: string; model: string } | LiveError> {
+async function fetchToken(lang: 'te' | 'en' = 'te'): Promise<{ token: string; model: string } | LiveError> {
   let r: Response;
-  try { r = await fetch('/live/token', { method: 'POST' }); } catch { return 'network'; }
+  try {
+    r = await fetch('/live/token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ lang }),
+    });
+  } catch { return 'network'; }
   const body: unknown = await r.json().catch(() => null);
   const field = (k: string) => (body && typeof body === 'object' ? (body as Record<string, unknown>)[k] : undefined);
   if (r.status === 503 && field('error') === 'no_key') {
@@ -232,7 +240,7 @@ export function createLiveSession(hooks: LiveHooks): LiveSession {
     });
     if (me !== epoch) { try { s.close(); } catch { /* ignore */ } return; }
     sess = s;
-    if (!resuming) s.sendClientContent({ turns: [{ role: 'user', parts: [{ text: contextPacket() }] }], turnComplete: false });
+    if (!resuming) s.sendClientContent({ turns: [{ role: 'user', parts: [{ text: contextPacket(hooks.lang ?? 'te') }] }], turnComplete: false });
     setState({ kind: 'live', userSpeaking: false });
     arm('silence', SILENCE_MS, () => close('silence'));
   }
@@ -263,6 +271,8 @@ export function createLiveSession(hooks: LiveHooks): LiveSession {
     const me = epoch;
     toolbox = createToolbox(); handle = null; reconnects = 0; toolsUsed = 0; lastLog = null; emotion = 'neutral';
     setState({ kind: 'connecting' });
+    const lang = hooks.lang ?? 'te';
+    const tokenPromise = fetchToken(lang);
     try {
       await initAudio();                      // inside the tap: the playback context must be created by a user gesture
       const s = await getMicStream();
@@ -274,7 +284,7 @@ export function createLiveSession(hooks: LiveHooks): LiveSession {
       if (me === epoch) fail('mic_denied');
       return;
     }
-    const t = await fetchToken();
+    const t = await tokenPromise;
     if (me !== epoch) return;
     if (typeof t === 'string') { fail(t); return; }
     cred = t;
@@ -285,5 +295,13 @@ export function createLiveSession(hooks: LiveHooks): LiveSession {
     if (me === epoch) arm('wall', WALL_MS, () => close('limit'));
   }
 
-  return { start, stop: (reason = 'user') => close(reason) };
+  function sendText(text: string): void {
+    const clean = text.trim();
+    if (!clean || state.kind !== 'live' || !sess) return;
+    try {
+      sess.sendClientContent({ turns: [{ role: 'user', parts: [{ text: clean }] }], turnComplete: true });
+    } catch { /* socket closing */ }
+  }
+
+  return { start, stop: (reason = 'user') => close(reason), sendText };
 }

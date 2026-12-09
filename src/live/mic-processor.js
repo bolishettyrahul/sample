@@ -1,6 +1,6 @@
-// AudioWorklet: native-rate mic samples in, 16 kHz Int16 LE chunks of 640 samples (40 ms) out.
+// AudioWorklet: native-rate mic samples in, 16 kHz Int16 LE chunks of 320 samples (20 ms) out.
 // Plain JS on purpose: AudioWorkletGlobalScope types are not in the DOM lib. Loaded by mic-worklet.ts.
-const OUT_RATE = 16000, CHUNK = 640;
+const OUT_RATE = 16000, CHUNK = 320;
 
 class MicProcessor extends AudioWorkletProcessor {
   constructor() {

@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { levels, type Levels } from './voice';
 
 export type Head = { roll?: number; pitch?: number; yaw?: number; nod?: { pitch: number; seconds: number } };
+export type Mood = 'neutral' | 'happy' | 'reassuring' | 'thinking' | 'concerned' | 'worried' | 'apologetic';
 export type Recipe = Record<string, number | Head | string>;
 export interface FaceInput { face: string; talking: boolean; present: boolean; lite: boolean }
 

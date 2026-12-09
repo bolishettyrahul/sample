@@ -72,7 +72,7 @@ export function pushPcm(base64: string): void {
   src.buffer = audio;
   src.connect(analyser);
   src.onended = () => pcmSources.delete(src);
-  const at = Math.max(ctx.currentTime + 0.05, pcmNext);
+  const at = Math.max(ctx.currentTime + 0.025, pcmNext);
   pcmNext = at + audio.duration;
   pcmSources.add(src);
   src.start(at);

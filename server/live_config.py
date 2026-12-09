@@ -62,13 +62,13 @@ TOOLS = [{
         ),
         _fn(  # A2UI spike: the panel is drawn by a separate text model (ui_gen.py), so keep talking.
             "show_ui",
-            "Draw a helpful panel beside you for what you are explaining right now: documents to gather, steps "
-            "to follow, or a short explanation. Call it once per topic, while you keep speaking. Never put money, "
-            "dates or numbers in it.",
+            "Draw a detailed, interactive side panel beside you for what you are explaining right now: documents to "
+            "gather, step-by-step actions, what is covered vs excluded, or who to contact. Call it once per topic, "
+            "while you keep speaking, and pass rich concrete facts. Never put money, dates or numbers in it.",
             "NON_BLOCKING",
             {
-                "what": {"type": "STRING", "description": "In English, what the panel should show, e.g. 'documents for a crop-loss claim'"},
-                "facts": {"type": "ARRAY", "items": {"type": "STRING"}, "description": "The points you are telling the family, one per item"},
+                "what": {"type": "STRING", "description": "In English, what the panel should show, e.g. 'documents and steps for a hospital claim'"},
+                "facts": {"type": "ARRAY", "items": {"type": "STRING"}, "description": "Concrete points: documents, action steps, covered/excluded items, or who to contact"},
             },
         ),
         _fn(
@@ -91,23 +91,38 @@ LIVE_CONFIG = {
     "input_audio_transcription": {},
     "output_audio_transcription": {},
     "realtime_input_config": {
-        "automatic_activity_detection": {"silence_duration_ms": 700, "prefix_padding_ms": 40}
+        "automatic_activity_detection": {"silence_duration_ms": 400, "prefix_padding_ms": 40}
     },
+    "thinking_config": {"thinking_budget": 0},
     "session_resumption": {},
     "context_window_compression": {"sliding_window": {}},
 }
 
 
-def _without_language_code() -> dict:
-    cfg = copy.deepcopy(LIVE_CONFIG)
-    cfg["speech_config"].pop("language_code")
+def _without_language_code(base: dict | None = None) -> dict:
+    cfg = copy.deepcopy(base or LIVE_CONFIG)
+    cfg["speech_config"].pop("language_code", None)
     return cfg
+
+
+def _build_ladder(base: dict) -> list[tuple[str, dict]]:
+    return [
+        ("full", base),
+        ("no_language_code", _without_language_code(base)),
+        ("minimal", {k: base[k] for k in ("response_modalities", "system_instruction")}),
+    ]
 
 
 # Tried in order when the constraints are rejected (spec section 1 warning, section 2 language_code warning).
 # Fallback 2 locks only model + response_modalities + system_instruction; the client must send the rest itself.
-CONFIG_LADDER = [
-    ("full", LIVE_CONFIG),
-    ("no_language_code", _without_language_code()),
-    ("minimal", {k: LIVE_CONFIG[k] for k in ("response_modalities", "system_instruction")}),
-]
+CONFIG_LADDER = _build_ladder(LIVE_CONFIG)
+
+_EN_CONFIG = copy.deepcopy(LIVE_CONFIG)
+_EN_CONFIG["speech_config"]["language_code"] = "en-IN"
+_EN_CONFIG["system_instruction"] = load_system_instruction(Path(__file__).with_name("prompt_en.md"))
+CONFIG_LADDER_EN = _build_ladder(_EN_CONFIG)
+
+
+def config_ladder_for(lang: str = "te") -> list[tuple[str, dict]]:
+    """Return the token constraint ladder for the requested session language ('te' or 'en')."""
+    return CONFIG_LADDER_EN if lang == "en" else CONFIG_LADDER

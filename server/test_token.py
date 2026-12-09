@@ -5,7 +5,7 @@ from fastapi.testclient import TestClient
 from google.genai import types
 
 import app as app_module
-from live_config import CONFIG_LADDER, LIVE_CONFIG, MODEL, load_system_instruction
+from live_config import CONFIG_LADDER, CONFIG_LADDER_EN, LIVE_CONFIG, MODEL, load_system_instruction
 
 FAKE_KEY = "FAKE-test-key-0000000000000000000"
 
@@ -140,9 +140,10 @@ def test_system_instruction_is_telugu_only():
 
 def test_tool_declarations():
     decls = {d["name"]: d for d in LIVE_CONFIG["tools"][0]["function_declarations"]}
-    assert set(decls) == {"set_emotion", "get_family_policies", "get_claim_checklist", "show_card", "open_page"}
+    assert set(decls) == {"set_emotion", "get_family_policies", "get_claim_checklist", "show_card", "open_page", "show_ui"}
+    # show_ui must stay NON_BLOCKING: Didi keeps talking while the second model draws the A2UI panel.
     assert {n: d["behavior"] for n, d in decls.items()} == {
-        "set_emotion": "NON_BLOCKING", "show_card": "NON_BLOCKING", "open_page": "NON_BLOCKING",
+        "set_emotion": "NON_BLOCKING", "show_card": "NON_BLOCKING", "open_page": "NON_BLOCKING", "show_ui": "NON_BLOCKING",
         "get_family_policies": "BLOCKING", "get_claim_checklist": "BLOCKING",
     }
     assert decls["set_emotion"]["parameters"]["properties"]["name"]["enum"] == [
@@ -151,3 +152,65 @@ def test_tool_declarations():
         "crop_loss", "hospital", "death", "livestock"]
     assert decls["open_page"]["parameters"]["properties"]["page"]["enum"] == ["policies", "covered", "dates", "sos"]
     assert "parameters" not in decls["get_family_policies"]
+
+
+def test_english_token_uses_english_config(client, fake_client):
+    r = client.post("/live/token", json={"lang": "en"})
+    assert r.status_code == 200
+    cfg = fake_client["tokens"].calls[0]
+    assert cfg["live_connect_constraints"] == {"model": MODEL, "config": CONFIG_LADDER_EN[0][1]}
+    assert cfg["live_connect_constraints"]["config"]["speech_config"]["language_code"] == "en-IN"
+    assert "Speak only in simple, plain English" in cfg["live_connect_constraints"]["config"]["system_instruction"]
+
+
+def test_ui_prefers_groq_when_key_set(client, monkeypatch):
+    app_module._ui_hits.clear()
+    monkeypatch.setenv("GROQ_API_KEY", "FAKE-groq-key-0000")
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    captured = {}
+
+    class FakeResp:
+        def raise_for_status(self):
+            return None
+
+        def json(self):
+            return {
+                "choices": [{
+                    "message": {
+                        "content": (
+                            "<a2ui>\n"
+                            'surface("panel")\n'
+                            'c = Checklist("Documents", ["Card", "Passbook"])\n'
+                            'root = Panel("Hospital Help", [c])\n'
+                            "</a2ui>"
+                        )
+                    }
+                }],
+                "usage": {"prompt_tokens": 100, "completion_tokens": 40},
+            }
+
+    def fake_post(url, *, headers, json, timeout):
+        captured["url"] = url
+        captured["headers"] = headers
+        captured["json"] = json
+        return FakeResp()
+
+    monkeypatch.setattr(app_module.ui_gen.httpx, "post", fake_post)
+    r = client.post("/live/ui", json={"what": "hospital documents", "facts": ["carry card"], "lang": "en"})
+    assert r.status_code == 200
+    body = r.json()
+    assert body["provider"] == "groq"
+    assert body["attempts"] == 1
+    assert len(body["messages"]) == 1
+    assert "simple, plain English" in captured["json"]["messages"][1]["content"]
+    assert "FAKE-groq-key-0000" not in r.text
+
+
+def test_ui_503_without_any_key(client, monkeypatch, tmp_path):
+    app_module._ui_hits.clear()
+    monkeypatch.delenv("GROQ_API_KEY", raising=False)
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    monkeypatch.setenv("SURAKSHA_ENV_FILE", str(tmp_path / "missing.env"))
+    r = client.post("/live/ui", json={"what": "hospital", "facts": []})
+    assert r.status_code == 503
+    assert r.json() == {"error": "no_key"}

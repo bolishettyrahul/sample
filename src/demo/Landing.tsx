@@ -4,7 +4,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, FileText, MessageSquare, School, Smartphone, Volume2 } from 'lucide-react';
 import { play } from '../didi/voice';
-import type { Mood } from '../didi/Didi';
+import type { Mood } from '../didi/face';
 import { didi, type Span } from './DemoDidi';
 import { useT } from './lang';
 import { CROP_TILES, Coins, DayStrip, Ikat, Tiles } from './visuals';
