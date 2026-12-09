@@ -3,43 +3,47 @@
 Practice prototype for the PBMT hackathon. Didi, a 3D Telugu-speaking helper, answers a family's insurance
 questions by voice; a second model draws a matching on-screen panel while she talks.
 
-## What it shows
+## Repository layout
 
-1. **Gemini Live connection**: the browser gets a short-lived token from the Python server and streams the mic
-   to Gemini Live (`src/live/session.ts`). Didi's mouth follows Gemini's audio; her mood follows `set_emotion`.
-2. **A2UI**: `server/ui_gen.py` asks a separate text model for an A2UI surface from a small catalog
-   (`server/catalog_didi.json`); `src/a2ui/GenPanel.tsx` renders it, guarded so no numbers or dates slip in.
-3. **Two models in parallel**: when Live calls `show_ui` (NON_BLOCKING), the Agent screen posts to `/live/ui`
-   without waiting; Didi keeps speaking and the panel appears when it is ready (newest request wins).
-   Known topics (crop cover, 72-hour deadline, dates) show hand-built answers with the source passage instead.
+| Folder | What lives there |
+|---|---|
+| `frontend/` | React + Vite app: screens (`src/demo`), browser side of Live (`src/live`), A2UI renderer (`src/a2ui`), Didi's 3D face and voice (`src/didi`), assets (`public/`), JS tests (`tools/`) |
+| `backend/` | FastAPI server: `/live/token` (ephemeral Live token), `/live/ui` (A2UI panel), `/live/health`; tests |
+| `agent/` | The agentic layer (Python package): voice-model config and tools (`live_config.py`), UI model (`ui_gen.py`, Groq first, Gemini fallback), A2UI catalog, system prompts (`prompts/`) |
+| `docs/` | Documentation: assets and licences (`ASSETS.md`), design specs and plans |
+
+## How it works
+
+1. **Gemini Live connection**: the browser asks the backend for a short-lived token whose config (prompt, tools)
+   is locked server-side, then streams the mic to Gemini Live. Didi's mouth follows the audio; her mood follows
+   `set_emotion`.
+2. **A2UI**: the backend hands `show_ui` requests to `agent/ui_gen.py`, which asks a separate text model for an
+   A2UI surface, validated against `agent/catalog_didi.json`; the frontend renders it, guarded so no numbers or
+   dates slip in.
+3. **Two models in parallel**: `show_ui` is NON_BLOCKING, so the Agent screen requests the panel without waiting;
+   Didi keeps speaking and the panel appears when ready (newest request wins). Known topics (crop cover, 72-hour
+   deadline, dates) show hand-built answers with the source passage instead.
 
 ## Run
 
+Keys live in a `.env` outside the repo (`GEMINI_API_KEY`, optional `GROQ_API_KEY`); never commit it.
+
 ```bash
-npm install
-# token + A2UI server (needs a Gemini key; point SURAKSHA_ENV_FILE at your .env, never commit it)
-cd server && SURAKSHA_ENV_FILE=/path/to/.env uv run python -m uvicorn app:app --host 127.0.0.1 --port 8787
-# app (proxies /live to :8787)
-npm run dev        # then open the printed URL + #/didi
+# backend + agent, from the repo root
+uv sync --project backend
+SURAKSHA_ENV_FILE=/path/to/.env uv run --project backend python -m uvicorn backend.app:app --host 127.0.0.1 --port 8787
+
+# frontend (proxies /live to :8787)
+cd frontend && npm install && npm run dev      # open the printed URL + #/didi
 ```
 
 Routes: `#/` landing, `#/home`, `#/didi` Agent screen (Live + A2UI). Telugu/English toggle in the header.
 
-## Layout
-
-| Path | What |
-|---|---|
-| `src/demo/` | the screens: landing, home, Agent; `useLive.ts` + `liveMap.ts` wire Live into the Agent screen |
-| `src/live/` | Gemini Live session, tools, guard, mic worklet, status pill, consent sheet |
-| `src/a2ui/` | A2UI catalog and panel renderer |
-| `src/didi/` | Didi's face rig, look (toon shading, palette) and voice playback |
-| `server/` | FastAPI: `/live/token`, `/live/ui`, `/live/health`; Live config and Telugu system prompt |
-| `tools/` | node tests (`node --test tools/*.test.mjs`), clip generator |
-
 ## Checks
 
 ```bash
-npx tsc -b && node --test tools/*.test.mjs && (cd server && uv run python -m pytest -q)
+(cd backend && uv run python -m pytest -q)
+(cd frontend && npx tsc -b && node --test tools/*.test.mjs)
 ```
 
-Assets and licences: `ASSETS.md`. All Telugu is a machine draft and needs a native speaker's review.
+All Telugu is a machine draft and needs a native speaker's review. Assets and licences: `docs/ASSETS.md`.

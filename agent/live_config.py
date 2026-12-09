@@ -14,7 +14,7 @@ _HTML_COMMENT = re.compile(r"<!--.*?-->", re.DOTALL)
 
 def load_system_instruction(path: Path | None = None) -> str:
     """Telugu text only: HTML comments (draft banner, English gloss) are stripped."""
-    raw = (path or Path(__file__).with_name("prompt_te.md")).read_text(encoding="utf-8")
+    raw = (path or Path(__file__).parent / "prompts" / "prompt_te.md").read_text(encoding="utf-8")
     return _HTML_COMMENT.sub("", raw).strip()
 
 
@@ -119,7 +119,7 @@ CONFIG_LADDER = _build_ladder(LIVE_CONFIG)
 
 _EN_CONFIG = copy.deepcopy(LIVE_CONFIG)
 _EN_CONFIG["speech_config"]["language_code"] = "en-IN"
-_EN_CONFIG["system_instruction"] = load_system_instruction(Path(__file__).with_name("prompt_en.md"))
+_EN_CONFIG["system_instruction"] = load_system_instruction(Path(__file__).parent / "prompts" / "prompt_en.md")
 CONFIG_LADDER_EN = _build_ladder(_EN_CONFIG)
 
 

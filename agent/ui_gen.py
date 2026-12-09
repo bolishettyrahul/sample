@@ -22,7 +22,7 @@ log = logging.getLogger("live.ui")
 
 CATALOG_ID = "https://suraksha.local/catalogs/didi/v1.json"
 GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
-GROQ_MODEL = os.environ.get("GROQ_UI_MODEL", "llama-3.3-70b-versatile")
+GROQ_MODEL = os.environ.get("GROQ_UI_MODEL", "openai/gpt-oss-120b")  # 2026-12-09: llama-3.3-70b gone (404); gpt-oss-120b ~2.5 s, 1 attempt
 GEMINI_UI_MODEL = os.environ.get("UI_MODEL", "gemini-3.5-flash")
 SURFACE_ID = "panel"
 

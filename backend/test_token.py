@@ -4,8 +4,8 @@ import pytest
 from fastapi.testclient import TestClient
 from google.genai import types
 
-import app as app_module
-from live_config import CONFIG_LADDER, CONFIG_LADDER_EN, LIVE_CONFIG, MODEL, load_system_instruction
+from backend import app as app_module
+from agent.live_config import CONFIG_LADDER, CONFIG_LADDER_EN, LIVE_CONFIG, MODEL, load_system_instruction
 
 FAKE_KEY = "FAKE-test-key-0000000000000000000"
 

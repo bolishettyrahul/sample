@@ -27,7 +27,7 @@ dist-ssr
 .agy-delegate/
 .env
 
-server/.venv/
+backend/.venv/
 __pycache__/
 .pytest_cache/
 

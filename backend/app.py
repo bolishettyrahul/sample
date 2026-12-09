@@ -18,8 +18,8 @@ from google import genai
 from google.genai import errors as genai_errors
 from pydantic import BaseModel, Field, ValidationError
 
-import ui_gen
-from live_config import CONFIG_LADDER, MODEL, config_ladder_for
+from agent import ui_gen
+from agent.live_config import CONFIG_LADDER, MODEL, config_ladder_for
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s:     %(name)s %(message)s")  # uvicorn only configures its own loggers
 log = logging.getLogger("live.token")

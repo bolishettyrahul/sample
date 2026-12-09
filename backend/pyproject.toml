@@ -16,4 +16,4 @@ dependencies = [
 dev = ["pytest", "httpx"]
 
 [tool.pytest.ini_options]
-pythonpath = ["."]
+pythonpath = [".."]  # repo root, so `backend` and `agent` import as packages
